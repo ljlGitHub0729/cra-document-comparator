@@ -1,0 +1,30 @@
+.vendor/
+.vendor-json/
+__pycache__/
+.venv/
+
+# Local editor, system and runtime files
+.idea/
+.vscode/
+.DS_Store
+*.py[cod]
+*.log
+.env
+.env.*
+*.pem
+*.key
+
+# Customer documents, exports and release archives
+*.doc
+*.docx
+*.pdf
+*.zip
+CRA-review.*
+uploads/
+backups/
+
+# Local-only browser tests contain customer names and workstation paths
+test_browser.cjs
+test_roborock_browser.cjs
+# Local release note contains a customer project identifier
+UPDATE-v7.6.md

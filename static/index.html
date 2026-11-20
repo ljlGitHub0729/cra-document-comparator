@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CRA 审核工作台 · TÜV SÜD</title>
+  <link rel="stylesheet" href="workbench.css?v=7">
+</head>
+<body>
+  <div class="brandbar"><div class="brandname">TÜV SÜD <span>CRA QUALITY REVIEW</span></div><span class="workspace-label">报告质量审核工作台 · v7</span></div>
+  <header class="hero">
+    <div class="eyebrow">CYBER RESILIENCE / REPORT ASSURANCE</div>
+    <p>从参数核对到证据复核，集中处理报告中的差异、缺项与待确认问题。</p>
+  </header>
+  <main>
+    <nav class="workspace-nav" aria-label="工具选择">
+      <button type="button" class="tool-tab active" data-tool="compare" aria-pressed="true">报告质量审核 <small>TRF · TDS · Checklist</small></button>
+      <button type="button" class="tool-tab" data-tool="cyclonedx" aria-pressed="false">CycloneDX 校验 <small>SBOM · JSON · XML</small></button>
+    </nav>
+    <div id="compareTool">
+    <section class="panel upload-panel">
+      <div class="section-heading"><div><span class="step">01</span><h2>准备审核资料</h2></div><span class="privacy">当前部署服务器处理 · 不长期保存上传文件</span></div>
+      <form id="uploadForm">
+        <fieldset class="report-types"><legend>报告类型</legend>
+          <label><input type="radio" name="report_type" value="auto" checked> 自动识别</label>
+          <label><input type="radio" name="report_type" value="vulnerability"> CRA 漏洞处理 <small>PRE / RCP / VRF 等</small></label>
+          <label><input type="radio" name="report_type" value="risk"> CRA 风险分析 <small>RMA / CLA</small></label>
+        </fieldset>
+        <p class="bom-description">逐项核对 TDS 正文右上角、Assessment observation 的 Verdict is、Verdict Table 的 Result，并与 TRF 判定对照。PC（有条件通过）与 PASS 分开处理。</p>
+        <div class="upload-grid">
+          <label class="dropzone"><input type="file" name="document_a" accept=".docx" required><span class="slot">A</span><strong>测试报告 TRF</strong><small>用于条款比对</small><em>选择 .docx 文件</em></label>
+          <label class="dropzone"><input type="file" name="document_b" accept=".docx" required><span class="slot">B</span><strong>测试数据 TDS</strong><small>用于三处判定核对</small><em>选择 .docx 文件</em></label>
+          <label class="dropzone"><input type="file" name="document_c" accept=".doc,.docx"><span class="slot">C</span><strong>项目 Checklist（选填）</strong><small>可不上传；上传后加入参数核对</small><em>选择 .doc / .docx 文件</em></label>
+        </div>
+        <div class="submit-row"><p>支持 PASS / FAIL / N/A / PC / Pending；检查结果需由审核人确认。</p><button class="primary" type="submit"><span>开始质量审核</span><b>→</b></button></div>
+      </form>
+      <div id="error" class="error" hidden></div>
+    </section>
+
+    <section id="results" hidden>
+      <div class="section-heading results-title"><div><span class="step">02</span><h2>审核工作区</h2></div><div class="export-actions"><button id="exportHtml" class="ghost">导出审核清单 HTML</button><button id="reset" class="ghost">重新选择</button></div></div>
+      <p id="staleNotice" role="status" class="notice" hidden>已更换文件或审核设置，下方为上次结果。请重新运行审核。</p>
+      <div id="reviewMetrics" class="summary-grid"></div>
+      <div id="cards" class="summary-grid"></div>
+      <p id="reportInfo" class="bom-description"></p>
+      <div class="tabs"><button class="tab active" data-tab="review">审核问题清单</button><button class="tab" data-tab="clauses">条款判定</button><button class="tab" data-tab="parameters">基础参数</button><button class="tab" data-tab="modelData">型号附表</button></div>
+      <div id="review" class="tab-content"><div class="review-toolbar"><label>优先级<select id="severityFilter"><option value="all">全部优先级</option><option value="high">高</option><option value="medium">中</option><option value="low">提示</option></select></label><label>处理状态<select id="decisionFilter"><option value="all">全部状态</option><option value="pending">待确认</option><option value="confirmed">确认问题</option><option value="accepted">合理差异</option><option value="resolved">人工确认已解决</option></select></label><input id="findingSearch" type="search" placeholder="搜索条款、问题或原文"><span id="findingCount"></span></div><div class="review-layout"><aside id="reviewCategories" class="panel"></aside><div id="findingList" class="panel"></div><aside id="findingDetail" class="panel"><p class="empty">选择问题，查看来源和处理记录。</p></aside></div></div>
+      <div id="clauses" class="tab-content panel" hidden>
+        <div class="toolbar"><div id="filters" class="filters"></div><input id="search" type="search" placeholder="搜索条款编号或 PASS / N/A"></div>
+        <div id="clauseList" class="clause-list"></div>
+      </div>
+      <div id="parameters" class="tab-content panel" hidden><div id="modelComparison"></div><div class="table-wrap"><table><thead id="parameterHead"></thead><tbody id="parameterBody"></tbody></table></div></div>
+      <div id="modelData" class="tab-content panel" hidden><label>搜索型号 <input type="search" id="modelSearch" placeholder="例如 F200-MP-IOT"></label><div id="modelTable"></div></div>
+      <p id="reviewLimits" class="review-limits"></p>
+    </section>
+    </div>
+    <section id="cyclonedxTool" hidden>
+      <div class="panel upload-panel">
+        <div class="section-heading"><div><span class="step">01</span><h2>上传 CycloneDX 文件</h2></div><span class="privacy">当前部署服务器校验 · 不保存上传文件</span></div>
+        <p class="bom-description">选择任意项目的 CycloneDX BOM，自动识别规范版本，检查文件是否符合官方 JSON Schema / XML Schema。支持 JSON 1.2–1.7、XML 1.0–1.7。</p>
+        <form id="bomForm">
+          <label class="dropzone bom-drop"><input type="file" id="bomFile" accept=".json,.xml,.cdx,.bom,application/json,application/xml,text/xml" required><span class="slot">BOM</span><strong>选择 CycloneDX JSON 或 XML 文件</strong><small>不限项目或文件名 · 最大 120 MB</small><em>点击选择文件</em></label>
+          <button type="submit" class="primary" id="bomSubmit"><span>开始校验</span><b>→</b></button>
+        </form>
+        <p id="bomProgress" role="status" hidden>正在按官方规则校验文件…</p>
+        <div id="bomError" class="error" role="alert" hidden></div>
+      </div>
+      <section id="bomResult" class="panel upload-panel bom-result" aria-live="polite" hidden></section>
+      <div class="official-links"><div><strong>CycloneDX 官方工具</strong><p>可使用官方网页进一步校验、转换或合并 BOM。需在官方页面重新选择文件。</p><small>若校验直链显示 404，请先从工具首页进入 Validation。</small></div><div><a class="ghost" href="https://cyclonedx.github.io/cyclonedx-web-tool/" target="_blank" rel="noopener noreferrer">打开官方工具 ↗</a><a href="https://cyclonedx.github.io/cyclonedx-web-tool/validate" target="_blank" rel="noopener noreferrer">校验直链 ↗</a></div></div>
+    </section>
+  </main>
+  <footer>CRA 审核工作台 · 内部辅助审核 · 最终技术判定由审核人确认</footer>
+  <div id="loading" class="loading" hidden><div class="spinner"></div><strong>正在解析和比对文档</strong><span>大文件可能需要一点时间</span></div>
+  <script src="app.js?v=7"></script>
+  <script src="review.js?v=7.5"></script>
+  <script src="cyclonedx.js?v=7.3"></script>
+</body>
+</html>

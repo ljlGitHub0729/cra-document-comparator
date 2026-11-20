@@ -1,0 +1,604 @@
+{
+  "risk": {
+    "name": "风险分析参考条款清单（需审核人确认）",
+    "reportType": "risk",
+    "standard": "用户提供报告的条款结构快照；不是完整标准或认证范围声明",
+    "clauses": [
+      {
+        "id": "RMA-01-RQ-01",
+        "kind": "required"
+      },
+      {
+        "id": "RMA-01-RQ-02",
+        "kind": "required"
+      },
+      {
+        "id": "RMA-02-RQ-01",
+        "kind": "required"
+      },
+      {
+        "id": "RMA-03-RQ-01",
+        "kind": "required"
+      },
+      {
+        "id": "RMA-04-RQ-01",
+        "kind": "required"
+      },
+      {
+        "id": "RMA-04-RQ-02",
+        "kind": "required"
+      },
+      {
+        "id": "RMA-05-RQ-01",
+        "kind": "required"
+      },
+      {
+        "id": "RMA-05-RQ-02",
+        "kind": "required"
+      },
+      {
+        "id": "RMA-05-RQ-03",
+        "kind": "required"
+      },
+      {
+        "id": "RMA-06-RQ-01",
+        "kind": "required"
+      },
+      {
+        "id": "RMA-06-RQ-02",
+        "kind": "required"
+      },
+      {
+        "id": "RMA-06-RQ-03",
+        "kind": "required"
+      },
+      {
+        "id": "RMA-06-RQ-04",
+        "kind": "required"
+      },
+      {
+        "id": "RMA-07-RQ-01",
+        "kind": "required"
+      },
+      {
+        "id": "RMA-07-RQ-02",
+        "kind": "required"
+      },
+      {
+        "id": "RMA-07-RQ-03",
+        "kind": "required"
+      },
+      {
+        "id": "RMA-08-RQ-01",
+        "kind": "required"
+      },
+      {
+        "id": "RMA-08-RQ-02",
+        "kind": "required"
+      },
+      {
+        "id": "RMA-08-RQ-03",
+        "kind": "required"
+      },
+      {
+        "id": "RMA-09-RQ-01",
+        "kind": "required"
+      },
+      {
+        "id": "RMA-09-RQ-02",
+        "kind": "required"
+      },
+      {
+        "id": "RMA-09-RQ-03",
+        "kind": "required"
+      },
+      {
+        "id": "CLA-01-RQ-01",
+        "kind": "required"
+      },
+      {
+        "id": "CLA-01-RQ-02",
+        "kind": "required"
+      },
+      {
+        "id": "CLA-02-RQ-01",
+        "kind": "required"
+      },
+      {
+        "id": "CLA-02-RQ-02",
+        "kind": "required"
+      },
+      {
+        "id": "CLA-03-RQ-01",
+        "kind": "required"
+      },
+      {
+        "id": "CLA-03-RQ-02",
+        "kind": "required"
+      },
+      {
+        "id": "CLA-03-RQ-03",
+        "kind": "required"
+      },
+      {
+        "id": "CLA-04-RQ-01",
+        "kind": "required"
+      },
+      {
+        "id": "CLA-04-RQ-02",
+        "kind": "required"
+      },
+      {
+        "id": "CLA-04-RQ-03",
+        "kind": "required"
+      },
+      {
+        "id": "CLA-04-RQ-04",
+        "kind": "required"
+      },
+      {
+        "id": "CLA-04-RQ-05",
+        "kind": "required"
+      },
+      {
+        "id": "CLA-04-RQ-06",
+        "kind": "required"
+      },
+      {
+        "id": "CLA-05-RQ-01",
+        "kind": "required"
+      },
+      {
+        "id": "CLA-05-RQ-02",
+        "kind": "required"
+      },
+      {
+        "id": "CLA-05-RQ-03",
+        "kind": "required"
+      },
+      {
+        "id": "CLA-05-RQ-04",
+        "kind": "required"
+      },
+      {
+        "id": "CLA-05-RQ-05",
+        "kind": "required"
+      },
+      {
+        "id": "CLA-05-RQ-06",
+        "kind": "required"
+      },
+      {
+        "id": "CLA-06-RQ-01",
+        "kind": "required"
+      },
+      {
+        "id": "CLA-06-RQ-02",
+        "kind": "required"
+      },
+      {
+        "id": "CLA-06-RQ-03",
+        "kind": "required"
+      },
+      {
+        "id": "CLA-06-RQ-04",
+        "kind": "required"
+      },
+      {
+        "id": "CLA-07-RQ-01",
+        "kind": "required"
+      },
+      {
+        "id": "CLA-07-RQ-02",
+        "kind": "required"
+      },
+      {
+        "id": "CLA-08-RQ-01",
+        "kind": "required"
+      },
+      {
+        "id": "CLA-08-RQ-02",
+        "kind": "required"
+      },
+      {
+        "id": "CLA-08-RQ-03",
+        "kind": "required"
+      },
+      {
+        "id": "CLA-08-RQ-04",
+        "kind": "required"
+      },
+      {
+        "id": "CLA-08-RQ-05",
+        "kind": "required"
+      },
+      {
+        "id": "CLA-08-RQ-06",
+        "kind": "required"
+      },
+      {
+        "id": "CLA-09-RQ-01",
+        "kind": "required"
+      },
+      {
+        "id": "CLA-09-RQ-02",
+        "kind": "required"
+      },
+      {
+        "id": "CLA-10-RQ-01",
+        "kind": "required"
+      },
+      {
+        "id": "CLA-10-RQ-02",
+        "kind": "required"
+      },
+      {
+        "id": "CLA-10-RQ-03",
+        "kind": "required"
+      },
+      {
+        "id": "CLA-10-RQ-04",
+        "kind": "required"
+      },
+      {
+        "id": "CLA-10-RQ-05",
+        "kind": "required"
+      },
+      {
+        "id": "CLA-10-RQ-06",
+        "kind": "required"
+      },
+      {
+        "id": "CLA-10-RQ-07",
+        "kind": "required"
+      }
+    ]
+  },
+  "vulnerability": {
+    "name": "漏洞处理参考条款清单（需审核人确认）",
+    "reportType": "vulnerability",
+    "standard": "用户提供报告的条款结构快照；不是完整标准或认证范围声明",
+    "clauses": [
+      {
+        "id": "PRE-1-RQ-01",
+        "kind": "required"
+      },
+      {
+        "id": "PRE-1-RQ-02",
+        "kind": "required"
+      },
+      {
+        "id": "PRE-1-RQ-03",
+        "kind": "required"
+      },
+      {
+        "id": "PRE-1-RQ-04",
+        "kind": "required"
+      },
+      {
+        "id": "PRE-1-RC-01",
+        "kind": "recommended"
+      },
+      {
+        "id": "PRE-2-RQ-01",
+        "kind": "required"
+      },
+      {
+        "id": "PRE-2-RQ-02",
+        "kind": "required"
+      },
+      {
+        "id": "PRE-2-RQ-03",
+        "kind": "required"
+      },
+      {
+        "id": "PRE-2-RQ-04",
+        "kind": "required"
+      },
+      {
+        "id": "PRE-2-RQ-05",
+        "kind": "required"
+      },
+      {
+        "id": "PRE-2-RC-01",
+        "kind": "recommended"
+      },
+      {
+        "id": "PRE-2-RC-02",
+        "kind": "recommended"
+      },
+      {
+        "id": "PRE-3-RQ-01",
+        "kind": "required"
+      },
+      {
+        "id": "PRE-3-RQ-02",
+        "kind": "required"
+      },
+      {
+        "id": "PRE-3-RQ-03",
+        "kind": "required"
+      },
+      {
+        "id": "PRE-3-RQ-04",
+        "kind": "required"
+      },
+      {
+        "id": "PRE-3-RQ-05",
+        "kind": "required"
+      },
+      {
+        "id": "PRE-3-RC-01",
+        "kind": "recommended"
+      },
+      {
+        "id": "PRE-4-RQ-01",
+        "kind": "required"
+      },
+      {
+        "id": "PRE-4-RQ-02",
+        "kind": "required"
+      },
+      {
+        "id": "PRE-5-RQ-01",
+        "kind": "required"
+      },
+      {
+        "id": "PRE-5-RQ-02",
+        "kind": "required"
+      },
+      {
+        "id": "PRE-5-RQ-03",
+        "kind": "required"
+      },
+      {
+        "id": "PRE-5-RQ-04",
+        "kind": "required"
+      },
+      {
+        "id": "PRE-5-RQ-05",
+        "kind": "required"
+      },
+      {
+        "id": "PRE-5-RQ-06",
+        "kind": "required"
+      },
+      {
+        "id": "PRE-5-RQ-07",
+        "kind": "required"
+      },
+      {
+        "id": "PRE-5-RQ-08",
+        "kind": "required"
+      },
+      {
+        "id": "PRE-5-RQ-09",
+        "kind": "required"
+      },
+      {
+        "id": "PRE-5-RC-01",
+        "kind": "recommended"
+      },
+      {
+        "id": "PRE-5-RC-02",
+        "kind": "recommended"
+      },
+      {
+        "id": "PRE-6-RQ-01",
+        "kind": "required"
+      },
+      {
+        "id": "PRE-6-RQ-02",
+        "kind": "required"
+      },
+      {
+        "id": "PRE-7-RQ-01",
+        "kind": "required"
+      },
+      {
+        "id": "PRE-7-RQ-02",
+        "kind": "required"
+      },
+      {
+        "id": "PRE-7-RQ-03",
+        "kind": "required"
+      },
+      {
+        "id": "PRE-7-RQ-04",
+        "kind": "required"
+      },
+      {
+        "id": "PRE-7-RC-01",
+        "kind": "recommended"
+      },
+      {
+        "id": "PRE-8-RQ-01",
+        "kind": "required"
+      },
+      {
+        "id": "PRE-8-RQ-02",
+        "kind": "required"
+      },
+      {
+        "id": "PRE-8-RQ-03",
+        "kind": "required"
+      },
+      {
+        "id": "RCP-1-RQ-01",
+        "kind": "required"
+      },
+      {
+        "id": "RCP-1-RQ-02",
+        "kind": "required"
+      },
+      {
+        "id": "RCP-1-RQ-03",
+        "kind": "required"
+      },
+      {
+        "id": "RCP-1-RQ-04",
+        "kind": "required"
+      },
+      {
+        "id": "RCP-1-RC-01",
+        "kind": "recommended"
+      },
+      {
+        "id": "RCP-1-RC-02",
+        "kind": "recommended"
+      },
+      {
+        "id": "RCP-1-RC-03",
+        "kind": "recommended"
+      },
+      {
+        "id": "RCP-2-RQ-01",
+        "kind": "required"
+      },
+      {
+        "id": "RCP-2-RQ-02",
+        "kind": "required"
+      },
+      {
+        "id": "RCP-2-RC-01",
+        "kind": "recommended"
+      },
+      {
+        "id": "RCP-3-RQ-01",
+        "kind": "required"
+      },
+      {
+        "id": "RCP-3-RC-01",
+        "kind": "recommended"
+      },
+      {
+        "id": "RCP-4-RQ-01",
+        "kind": "required"
+      },
+      {
+        "id": "RCP-5-RQ-01",
+        "kind": "required"
+      },
+      {
+        "id": "RCP-6-RQ-01",
+        "kind": "required"
+      },
+      {
+        "id": "VRF-1-RQ-01",
+        "kind": "required"
+      },
+      {
+        "id": "VRF-1-RQ-02",
+        "kind": "required"
+      },
+      {
+        "id": "VRF-1-RQ-03",
+        "kind": "required"
+      },
+      {
+        "id": "VRF-1-RC-01",
+        "kind": "recommended"
+      },
+      {
+        "id": "VRF-1-RC-02",
+        "kind": "recommended"
+      },
+      {
+        "id": "VRF-2-RQ-01",
+        "kind": "required"
+      },
+      {
+        "id": "VRF-2-RQ-02",
+        "kind": "required"
+      },
+      {
+        "id": "VRF-2-RQ-03",
+        "kind": "required"
+      },
+      {
+        "id": "VRF-2-RQ-04",
+        "kind": "required"
+      },
+      {
+        "id": "RMD-1-RQ-01",
+        "kind": "required"
+      },
+      {
+        "id": "RMD-1-RQ-02",
+        "kind": "required"
+      },
+      {
+        "id": "RMD-1-RQ-03",
+        "kind": "required"
+      },
+      {
+        "id": "RMD-1-RQ-04",
+        "kind": "required"
+      },
+      {
+        "id": "RMD-2-RQ-01",
+        "kind": "required"
+      },
+      {
+        "id": "RMD-2-RQ-02",
+        "kind": "required"
+      },
+      {
+        "id": "RMD-3-RQ-01",
+        "kind": "required"
+      },
+      {
+        "id": "RMD-3-RQ-02",
+        "kind": "required"
+      },
+      {
+        "id": "RMD-3-RQ-03",
+        "kind": "required"
+      },
+      {
+        "id": "RLS-1-RQ-01",
+        "kind": "required"
+      },
+      {
+        "id": "RLS-1-RQ-02",
+        "kind": "required"
+      },
+      {
+        "id": "RLS-1-RQ-03",
+        "kind": "required"
+      },
+      {
+        "id": "RLS-2-RQ-01",
+        "kind": "required"
+      },
+      {
+        "id": "RLS-2-RQ-02",
+        "kind": "required"
+      },
+      {
+        "id": "RLS-2-RQ-03",
+        "kind": "required"
+      },
+      {
+        "id": "RLS-2-RQ-04",
+        "kind": "required"
+      },
+      {
+        "id": "RLS-2-RQ-05",
+        "kind": "required"
+      },
+      {
+        "id": "RLS-2-RQ-06",
+        "kind": "required"
+      },
+      {
+        "id": "RLS-2-RQ-07",
+        "kind": "required"
+      },
+      {
+        "id": "PRA-1-RQ-01",
+        "kind": "required"
+      }
+    ]
+  }
+}
