@@ -5,6 +5,8 @@ import json
 import os
 import sys
 import tempfile
+import io
+import zipfile
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
 
@@ -19,6 +21,9 @@ class AppHandler(SimpleHTTPRequestHandler):
         super().__init__(*args, directory=str(ROOT / "static"), **kwargs)
 
     def do_POST(self):
+        if self.path in {'/api/report-replace/inspect', '/api/report-replace/generate'}:
+            self._report_replace()
+            return
         if self.path == '/api/cyclonedx/validate':
             try:
                 length = int(self.headers.get('Content-Length', '0'))
@@ -65,11 +70,52 @@ class AppHandler(SimpleHTTPRequestHandler):
         except Exception as exc:
             self._json(400, {"error": str(exc)})
 
+    def _report_replace(self):
+        from report_replace import analyze, replace_report
+        try:
+            length = int(self.headers.get('Content-Length', '0'))
+            if not 0 < length <= MAX_UPLOAD:
+                raise ValueError('上传总大小须在 120 MB 以内')
+            form = cgi.FieldStorage(fp=self.rfile, headers=self.headers,
+                environ={'REQUEST_METHOD': 'POST', 'CONTENT_TYPE': self.headers.get('Content-Type', ''),
+                         'CONTENT_LENGTH': str(length)})
+            items = form['documents'] if 'documents' in form else []
+            if not isinstance(items, list): items = [items]
+            if not 1 <= len(items) <= 3: raise ValueError('请选择 1–3 份 DOCX 模板')
+            files = []
+            for item in items:
+                name = Path(item.filename or '').name
+                if not name.lower().endswith('.docx'): raise ValueError('仅支持 DOCX 文件')
+                files.append((name, item.file.read()))
+            if self.path.endswith('/inspect'):
+                self._json(200, {'documents': [dict(analyze(data)[0], filename=name) for name, data in files]})
+                return
+            if form.getfirst('confirmed') != 'true': raise ValueError('请先确认替换预览')
+            values = json.loads(form.getfirst('values', '{}'))
+            hashes = json.loads(form.getfirst('hashes', '[]'))
+            if not isinstance(hashes, list) or len(hashes) != len(files): raise ValueError('请重新预览文件')
+            output = io.BytesIO()
+            with zipfile.ZipFile(output, 'w', zipfile.ZIP_DEFLATED) as archive:
+                for index, (name, data) in enumerate(files):
+                    modified, audit = replace_report(data, values, hashes[index])
+                    archive.writestr(f'{index + 1}-{Path(name).stem}-updated.docx', modified)
+            body = output.getvalue()
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/zip')
+            self.send_header('Content-Disposition', 'attachment; filename="updated-reports.zip"')
+            self.send_header('Cache-Control', 'no-store')
+            self.send_header('Content-Length', str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+        except Exception as exc:
+            self._json(400, {'error': str(exc)})
+
     def _json(self, status, payload):
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
+        self.send_header('Cache-Control', 'no-store')
         self.end_headers()
         self.wfile.write(body)
 

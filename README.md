@@ -2,7 +2,7 @@
 
 面向 TRF、TDS 和项目 Checklist 的内部辅助审核工具，提供条款判定核对、基础参数与系列型号比对、附表引用解析、问题处理，以及 CycloneDX BOM 格式校验。网页采用蓝白色工作台布局，可部署在本机或 Linux 服务器。
 
-本说明按当前实现（v7.6 附表解析修复后）整理。历史 UPDATE 文档是对应版本的变更记录，不代表其中所有功能仍然保留。
+本说明按当前实现（v8，新增报告信息替换）整理。历史 UPDATE 文档是对应版本的变更记录，不代表其中所有功能仍然保留。
 
 > 本工具采用规则解析，不使用大模型语义审核，不替代技术审核或认证结论。没有检出问题不等于报告没有问题。
 
@@ -18,6 +18,21 @@
 | 型号附表 | 按文件显示原附表文字、行列及合并单元格，支持搜索 |
 | HTML 导出 | 导出本轮审核问题、处理说明和来源摘录 |
 | CycloneDX | 按本地官方 Schema 校验 JSON/XML，展示错误与组件信息 |
+| 报告信息替换 | 单独上传 1–3 份 DOCX，预览项目号及持证人信息，确认后下载标黄的修改报告 |
+
+### 报告信息替换（新增）
+
+页面上选择「报告信息替换」，上传原始 DOCX，输入新项目号、持证人名称、地址和 Client No.，点击「识别字段并预览」。逐份核对原值、新值和识别处数，勾选范围确认后生成并下载 ZIP，其中包含修改后的 Word 文件。可单独移除上传文件；更换文件或输入内容后必须重新预览。
+
+- 当前针对 RED TRF 18031-1 / 18031-2 和 TDS-RED_CS 样例的明确标签结构实现，不保证任意 Word 模板可用。只支持 `.docx`，一次最多 3 份、文件总大小最多 119 MB。
+- 项目号从 Report No. / Order No/Item No. 等主字段识别；替换正文和页眉页脚中相同完整编号，包括附件文件名引用；不会修改实际附件文件或其他不同编号。
+- 持证人信息仅替换明确的 Client / Applicant / Certificate holder 区域，不因为名称相同而修改 Manufacturer、实验室、商标或正文其他提及。
+- TDS 中没有地址或 Client No. 时，预览显示「未找到，不修改」，不新增字段。字段多义、特殊结构、修订或不支持的动态域会停止处理，不猜测替换。支持样例 TDS 的 FORMTEXT 项目号域，同时更新其默认值。
+- 仅修改目标文字及黄色高亮，保留原有运行片段的字体属性、段落和表格属性；未涉及的 ZIP 内部部件保持字节一致。相同的新旧值不修改、不标黄。新文字按原字符片段分配原字体格式，不自动缩小字号；文字长度变化仍可能使 Word 自动换行或分页，不能保证页数不变。下载后应在 Word 中复核。
+- 不调用外部 AI 或文档服务。请求在部署服务器处理，不长期保存上传或生成文件；浏览器负责下载，刷新页面会丢失下载链接。旧式 multipart 解析器可能使用请求期临时文件。不要把工具无鉴权暴露到公网。
+- 新代码无额外 Python 依赖；更新时须一并部署 `report_replace.py`、`server.py`、`static/index.html`、`static/cyclonedx.js` 和 `static/report-replace.js`，然后重启服务并刷新页面。
+
+测试：`python3.12 -m unittest discover -v`（包括字段定位、制造商隔离、字体与未修改部件保留、表单默认值和确认哈希校验）。
 
 当前页面不提供覆盖基准设置、单独的“条款覆盖”页签、历史记录导入、版本复核、审核人输入或 JSON 审核记录导出。问题分类中的“条款覆盖”仍可归类文件间缺项、重复等发现。
 
@@ -281,6 +296,7 @@ grep -n 'review.js' /opt/cra-tool/cra-document-comparator/static/index.html
 
 ```text
 server.py                  HTTP 服务、上传及临时文件处理
+report_replace.py          DOCX 定位、最小范围替换、格式保留及黄色标记
 document_parser.py         文本提取、报告类型及分析入口
 verdict_parser.py          条款和实际判定来源解析
 review_engine.py           参数、型号、附表及问题规则
@@ -292,6 +308,7 @@ static/index.html          页面结构
 static/app.js              上传及判定显示
 static/review.js            问题处理、参数、附表、HTML 导出
 static/cyclonedx.js         BOM 页面交互
+static/report-replace.js    报告替换、字段预览、确认与下载
 static/workbench.css       当前样式（引用 styles.css）
 update-cra-tool.sh          Linux 更新脚本
 test_verdict_parser.py      判定单元测试

@@ -3,11 +3,10 @@ const heroTitle=document.querySelector('.hero h1'),heroDescription=document.quer
 const originalTitle=heroTitle?.textContent||'',originalDescription=heroDescription.textContent;
 toolButtons.forEach(button=>button.addEventListener('click',()=>{
   const bom=button.dataset.tool==='cyclonedx';
-  document.querySelector('#compareTool').hidden=bom;
-  document.querySelector('#cyclonedxTool').hidden=!bom;
+  ['compare','cyclonedx','replace'].forEach(tool=>document.querySelector(`#${tool}Tool`).hidden=button.dataset.tool!==tool);
   toolButtons.forEach(b=>{b.classList.toggle('active',b===button);b.setAttribute('aria-pressed',String(b===button));});
   if(heroTitle)heroTitle.textContent=bom?'CycloneDX 文件校验':originalTitle;
-  heroDescription.textContent=bom?'检查 BOM 格式、定位不符合规范的字段，并浏览组件名称和版本。':originalDescription;
+  heroDescription.textContent=button.dataset.tool==='replace'?'精准替换报告项目与持证人信息，保留原有格式并标黄修改内容。':bom?'检查 BOM 格式、定位不符合规范的字段，并浏览组件名称和版本。':originalDescription;
 }));
 const bomForm=document.querySelector('#bomForm'),bomInput=document.querySelector('#bomFile');
 const bomResult=document.querySelector('#bomResult'),bomError=document.querySelector('#bomError');
