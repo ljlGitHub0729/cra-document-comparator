@@ -199,10 +199,11 @@ def parameter_matrix(documents):
 
 def analyze_documents(files, report_type='auto', review_options=None):
     from verdict_parser import extract_docx_verdicts, detect_type, compare_sources, NAMES
-    if report_type not in {'auto','risk','vulnerability'}:
+    if report_type not in {'auto','risk','vulnerability','red'}:
         raise ValueError('无效的报告类型')
     parsed = []
     detected = []
+    red_scope = None
     for index, (path, original_name) in enumerate(files):
         text = extract_text(path)
         if len(text.strip()) < 20:
@@ -210,8 +211,15 @@ def analyze_documents(files, report_type='auto', review_options=None):
         if index < 2:
             if path.suffix.lower() != '.docx':
                 raise ValueError('TRF/TDS 三处判定核对需要 .docx 文件，请先另存为 .docx；Checklist 仍可选填 .doc')
-            clauses = extract_docx_verdicts(path, 'trf' if index==0 else 'tds')
-            kind = detect_type(clauses, text)
+            if re.search(r'EN\s*18031\s*[-–]\s*[123]\b',text,re.I) and not CLAUSE_RE.search(text):
+                from red_parser import trf_part, extract_trf, extract_tds
+                if index==0:red_scope=trf_part(path)
+                if red_scope is None:raise ValueError('TRF 与 TDS 类型不同，请上传对应的 RED 报告')
+                clauses=extract_trf(path,red_scope) if index==0 else extract_tds(path,red_scope)
+                kind='red'
+            else:
+                clauses = extract_docx_verdicts(path, 'trf' if index==0 else 'tds')
+                kind = detect_type(clauses, text)
             if not clauses or kind == 'unknown':
                 raise ValueError(f'{original_name}：未识别到支持的条款判定表，不能判为一致')
             detected.append(kind)
@@ -223,7 +231,10 @@ def analyze_documents(files, report_type='auto', review_options=None):
     actual = detected[0]
     if report_type != 'auto' and actual != report_type:
         raise ValueError(f'上传文件识别为{NAMES[actual]}，与选择的报告类型不符')
-    comparison = compare_sources(parsed[0][1], parsed[1][1])
+    if actual=='red':
+        from red_parser import compare_red
+        comparison=compare_red(parsed[0][1],parsed[1][1])
+    else:comparison = compare_sources(parsed[0][1], parsed[1][1])
     counts = {key: sum(row["status"] == key for row in comparison) for key in (
         "same", "verdict_diff", "unknown", "internal_conflict", "missing_left", "missing_right"
     )}
@@ -236,6 +247,9 @@ def analyze_documents(files, report_type='auto', review_options=None):
         "clauses": comparison,
         "parameters": parameter_matrix(parsed),
     }
+    if actual=='red':
+        result['reportTypeLabel'] += ' · EN 18031-'+{'D':'1','E':'2','F':'3'}[red_scope]+' / '+red_scope
+        result['warnings']=['仅对照本次 TRF 分册对应范围；TDS 的 C / FC / FS 及子项逐项核对。None 表示无需该类评估，不等同 N/A。条款汇总按 FAIL、PENDING、PC、PASS、N/A 优先级推导，需人工确认适用性；缺失判定不推定通过。']
     from review_engine import review_documents
     result['review'] = review_documents(files,result,review_options)
     result['parameters'] = result['review']['parameters']

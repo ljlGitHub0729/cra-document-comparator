@@ -28,3 +28,9 @@ test_browser.cjs
 test_roborock_browser.cjs
 # Local release note contains a customer project identifier
 UPDATE-v7.6.md
+automatic_word_engine/files/
+automatic_word_engine/config/photo/
+automatic_word_engine/utils/*.xlsx
+
+/auth_local.py
+/*.zip.sha256

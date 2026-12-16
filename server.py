@@ -11,16 +11,57 @@ from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
 
 from document_parser import analyze_documents
+from auth import LoginMixin
 
 ROOT = Path(__file__).resolve().parent
 MAX_UPLOAD = 120 * 1024 * 1024
 
 
-class AppHandler(SimpleHTTPRequestHandler):
+class AppHandler(LoginMixin, SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT / "static"), **kwargs)
 
+    def do_GET(self):
+        if self.path.split("?",1)[0] != "/login.html" and not self._require_login():
+            return
+        if self.path.split('?',1)[0]=='/api/system-status':
+            from system_status import metrics
+            self._json(200,{'server':metrics()})
+            return
+        super().do_GET()
+
     def do_POST(self):
+        if self._auth_post():
+            return
+        if self.path in {'/api/automatic-word/inspect','/api/automatic-word/generate','/api/automatic-word/form'}:
+            try:
+                length=int(self.headers.get('Content-Length','0'))
+                if not 0<length<=1024*1024:raise ValueError('请选择不超过 1 MB 的 YAML')
+                raw=self.rfile.read(length)
+                from automatic_word_service import inspect_yaml, generate, form_yaml
+                if self.path.endswith('/form'):
+                    self._json(200,form_yaml(raw));return
+                options={'report_mode':self.headers.get('X-Report-Mode','standard'),'folder_mode':self.headers.get('X-Folder-Mode','full')}
+                if self.path.endswith('/inspect'):
+                    self._json(200,inspect_yaml(raw,**options));return
+                body=generate(raw,self.headers.get('X-Confirm-Resources')=='true',**options)
+                self.send_response(200)
+                self.send_header('Content-Type','application/zip')
+                self.send_header('Content-Disposition','attachment; filename="project-documents.zip"')
+                self.send_header('Cache-Control','no-store')
+                self.send_header('Content-Length',str(len(body)))
+                self.end_headers();self.wfile.write(body)
+            except Exception as exc:self._json(400,{'error':str(exc)})
+            return
+        if self.path == '/api/csaf/validate':
+            try:
+                length = int(self.headers.get('Content-Length', '0'))
+                if not 0 < length <= MAX_UPLOAD: raise ValueError('请选择不超过 120 MB 的 CSAF JSON 文件')
+                from csaf_validator import validate_csaf
+                self._json(200, validate_csaf(self.rfile.read(length)))
+            except Exception as exc:
+                self._json(400, {'error': str(exc)})
+            return
         if self.path in {'/api/report-replace/inspect', '/api/report-replace/generate'}:
             self._report_replace()
             return
@@ -49,18 +90,22 @@ class AppHandler(SimpleHTTPRequestHandler):
             )
             files = []
             with tempfile.TemporaryDirectory(prefix="cra-compare-") as tmp:
-                for field_name in ("document_a", "document_b", "document_c"):
+                for field_name in ("document_a", "document_b", "document_c", "document_d"):
                     item = form[field_name] if field_name in form else None
                     if item is None or not getattr(item, "filename", ""):
-                        if field_name == "document_c":
+                        if field_name == "document_d":
                             continue
-                        raise ValueError("请上传 TRF 和 TDS 两份必填文件")
+                        raise ValueError("请上传 TRF、TDS 和 EP 三份必填文件；Checklist 可不上传")
                     safe_name = Path(item.filename).name
                     suffix = Path(safe_name).suffix.lower()
                     if suffix not in {".doc", ".docx"}:
                         raise ValueError(f"不支持的文件类型：{safe_name}")
+                    if field_name=='document_c' and suffix!='.docx':raise ValueError('EP 请上传 .docx 文件')
                     target = Path(tmp) / f"{field_name}{suffix}"
                     target.write_bytes(item.file.read())
+                    if field_name=='document_c':
+                        from document_parser import extract_text
+                        if 'evaluation plan' not in extract_text(target).lower():raise ValueError('C 栏未识别到 Evaluation Plan，请上传 EP 而不是 Checklist')
                     files.append((target, safe_name))
                 options_text = form.getfirst('review_options', '{}')
                 if len(options_text)>200000:
@@ -81,7 +126,7 @@ class AppHandler(SimpleHTTPRequestHandler):
                          'CONTENT_LENGTH': str(length)})
             items = form['documents'] if 'documents' in form else []
             if not isinstance(items, list): items = [items]
-            if not 1 <= len(items) <= 3: raise ValueError('请选择 1–3 份 DOCX 模板')
+            if not items: raise ValueError('请至少选择一份 DOCX 模板')
             files = []
             for item in items:
                 name = Path(item.filename or '').name

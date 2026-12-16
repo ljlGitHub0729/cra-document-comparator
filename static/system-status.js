@@ -1,0 +1,5 @@
+(()=>{const box=document.getElementById('systemStatus');const gb=n=>(n/1024**3).toFixed(2)+' GB';let busy=false;
+function card(title,value,note){const d=document.createElement('span');d.textContent=title+' '+value;d.title=note||'';return d;}
+async function refresh(){if(busy||document.hidden)return;busy=true;try{const r=await fetch('/api/system-status',{cache:'no-store',signal:AbortSignal.timeout(8000)});if(!r.ok)throw Error();const d=await r.json(),s=d.server;box.replaceChildren(card('服务器内存',s.memory?s.memory.percent+'%':'不可用',s.memory?gb(s.memory.used)+' / '+gb(s.memory.total):'当前系统未提供 Linux 内存指标'),card('服务器 CPU',s.cpuPercent===null?'等待采样':s.cpuPercent+'%',s.load1===null?'':'1 分钟负载 '+s.load1+' · '+s.cpuCount+' 核'),card('服务器运行时间',s.uptimeSeconds===null?'不可用':Math.floor(s.uptimeSeconds/86400)+' 天 '+Math.floor(s.uptimeSeconds%86400/3600)+' 小时','更新于 '+new Date().toLocaleTimeString()));}catch(e){box.textContent='服务器状态暂不可用，稍后自动重试。';}finally{busy=false;}}
+refresh();setInterval(refresh,10000);document.addEventListener('visibilitychange',refresh);
+})();

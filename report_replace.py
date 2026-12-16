@@ -10,7 +10,7 @@ from xml.parsers import expat
 W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
 OPEN_TAG = re.compile(rb'<(?:[^>"\x27]|"[^"]*"|\x27[^\x27]*\x27)*>')
 LABELS = {'project': {'reportno', 'projectno', 'ordernoitemno', 'projectnumber'},
-          'name': {'client', 'applicant', 'certificateholder', 'holder'},
+          'name': {'client', 'applicant', 'certificateholder', 'holderofcertificate', 'holder'},
           'client_no': {'clientnumber', 'clientno', 'customerno', 'customernumber'},
           'address': {'address', 'clientaddress', 'applicantaddress', 'holderaddress'}}
 
@@ -54,6 +54,24 @@ def text(node,raw):
 
 def label(value):return re.sub(r'[^a-z0-9]','',value.lower())
 
+def cell_grid(row, raw):
+    """Return exact column spans; don't guess across vertical merges or nested tables."""
+    if list(row.all('w:gridBefore')) or list(row.all('w:gridAfter')):
+        raise ValueError('上下排列字段的表格存在偏移，无法安全定位')
+    result=[];column=0
+    for cell in (c for c in row.children if c.tag=='w:tc'):
+        if list(cell.all('w:vMerge')) or list(cell.all('w:hMerge')) or list(cell.all('w:tbl')):
+            raise ValueError('上下排列字段含不支持的合并或嵌套结构，未修改')
+        spans=list(cell.all('w:gridSpan'));width=1
+        if spans:
+            fragment=raw[spans[0].start:spans[0].end]
+            match=re.search(rb'w:val=[\"\x27](\d+)[\"\x27]',fragment)
+            if len(spans)!=1 or not match:raise ValueError('无法确定字段列宽')
+            width=int(match.group(1))
+            if width<1:raise ValueError('字段列宽无效')
+        result.append((column,column+width));column+=width
+    return result
+
 def read_package(content):
     if len(content)>120*1024*1024:raise ValueError('文件超过 120 MB')
     try:
@@ -73,8 +91,26 @@ def analyze(content):
     # Only explicit labeled metadata cells. Never replace a matching company globally.
     for table in main.all('w:tbl'):
         client_section=False
-        for row in (c for c in table.children if c.tag=='w:tr'):
+        rows=[c for c in table.children if c.tag=='w:tr'];skip_rows=set()
+        for row_index,row in enumerate(rows):
+            if row_index in skip_rows:continue
             cells=[c for c in row.children if c.tag=='w:tc']
+            kinds=[next((k for k,aliases in LABELS.items() if label(text(c,raw)) in aliases),None) for c in cells]
+            # EP metadata: a Project no. / Holder of Certificate header row,
+            # followed immediately by one value row with matching merged columns.
+            if len(kinds)==2 and set(kinds)=={'project','name'}:
+                if row_index+1>=len(rows):raise ValueError('项目号和持证人标题下缺少内容行')
+                value_row=rows[row_index+1]
+                if cell_grid(row,raw)!=cell_grid(value_row,raw):raise ValueError('项目号和持证人上下两行列位置不一致，未修改')
+                value_cells=[c for c in value_row.children if c.tag=='w:tc']
+                for kind,target in zip(kinds,value_cells):
+                    old=text(target,raw).strip()
+                    if not old or any(label(old) in aliases for aliases in LABELS.values()):
+                        raise ValueError('项目号或持证人内容为空或仍是标签，未修改')
+                    targets[kind].append({'old':old,'node':target})
+                skip_rows.add(row_index+1)
+                client_section=False
+                continue
             for i,cell in enumerate(cells[:-1]):
                 value=label(text(cell,raw))
                 if value in {'manufacturer','testinglaboratory','testinglocation','factory','standard'}:client_section=False
@@ -88,7 +124,7 @@ def analyze(content):
                         targets[kind].append({'old':old,'node':target})
     projects={t['old'] for t in targets['project']}
     if len(projects)!=1 or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._/-]{2,79}',next(iter(projects),'')):
-        raise ValueError('无法唯一识别主项目号，请使用含 Report No. / Order No/Item No. 的模板')
+        raise ValueError('无法唯一识别主项目号，请使用含 Report No. / Order No/Item No. / Project no. 的模板')
     if not targets['name']:raise ValueError('未找到明确的 Client / 持证人名称字段，未修改任何内容')
     for kind,items in targets.items():
         if len({x['old'] for x in items})>1:raise ValueError(f'{kind} 字段存在不同值，不能安全批量替换')
@@ -138,7 +174,7 @@ def analyze(content):
     meta={'sha256':hashlib.sha256(content).hexdigest(),'fields':{k:items[0]['old'] if items else None for k,items in targets.items()},
           'counts':{k:sum(e['kind']==k for e in edits) for k in LABELS},
           'missing':[k for k in LABELS if not targets[k]],
-          'scope':'项目号：正文及页眉页脚中相同完整编号（含附件引用）；持证人：仅明确的 Client 区域。制造商和实验室不变。'}
+          'scope':'项目号：正文及页眉页脚中相同完整编号（含附件引用）；持证人：仅明确的 Client / Applicant / Holder of Certificate 字段。制造商和实验室不变。'}
     return meta,edits,infos,parts,comment
 
 def highlighted(properties):

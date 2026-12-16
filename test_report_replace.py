@@ -33,6 +33,38 @@ def fixture(form=False, missing=False, extra=''):
     return out.getvalue()
 
 class ReplacementTests(unittest.TestCase):
+    def ep_fixture(self, mismatch=False, reverse=False, duplicate=False):
+        labels=['Project no.:','Holder of Certificate:']; values=[OLD['project'],OLD['name']]
+        if reverse:labels.reverse();values.reverse()
+        def row(items, widths):
+            return '<w:tr>'+''.join(f'<w:tc><w:tcPr><w:gridSpan w:val="{width}"/></w:tcPr>{p(value)}</w:tc>' for value,width in zip(items,widths))+'</w:tr>'
+        table='<w:tbl>'+row(labels,[4,8])+row(values,[5,7] if mismatch else [4,8])+'</w:tbl>'
+        if duplicate:table+='<w:tbl>'+row(labels,[4,8])+row(['999999999999','DIFFERENT HOLDER'],[4,8])+'</w:tbl>'
+        data=io.BytesIO()
+        with zipfile.ZipFile(data,'w') as z:
+            z.writestr('word/document.xml',f'<w:document xmlns:w="{W}"><w:body>{table}{p("Product: Coffee Machine")}{p("Model(s): A, B, C")}{p("Handler: Someone")}{p("Standards: Example")}{p("Manufacturer: " + OLD["name"])}</w:body></w:document>')
+        return data.getvalue()
+
+    def test_ep_vertical_fields_preserve_other_content(self):
+        for reverse in (False,True):
+            source=self.ep_fixture(reverse=reverse);meta=analyze(source)[0]
+            self.assertEqual(meta['fields'],dict(OLD,address=None,client_no=None))
+            self.assertEqual(meta['counts'],dict(project=1,name=1,address=0,client_no=0))
+            output,audit=replace_report(source,NEW,meta['sha256'])
+            with zipfile.ZipFile(io.BytesIO(output)) as z:
+                raw=z.read('word/document.xml')
+                self.assertIn(b'Holder of Certificate:',raw)
+                self.assertEqual(raw.count(b'<w:highlight w:val="yellow"/>'),2)
+                for value in ('Product: Coffee Machine','Model(s): A, B, C','Handler: Someone','Standards: Example','Manufacturer: '+OLD['name']):
+                    self.assertIn(p(value).encode(),raw)
+            self.assertEqual(audit['changedCounts'],meta['counts'])
+
+    def test_ep_misaligned_columns_rejected(self):
+        with self.assertRaisesRegex(ValueError,'列位置不一致'):analyze(self.ep_fixture(mismatch=True))
+
+    def test_ep_conflicting_metadata_rejected(self):
+        with self.assertRaises(ValueError):analyze(self.ep_fixture(duplicate=True))
+
     def test_minimal_changes_and_styles(self):
         source=fixture(); meta=analyze(source)[0]
         self.assertEqual(meta['counts'],dict(project=3,name=1,address=1,client_no=1))

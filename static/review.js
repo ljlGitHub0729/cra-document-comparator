@@ -1,6 +1,6 @@
 (()=>{
 function modelListTable(m){
- const roles=['TRF','TDS','Checklist'],normalize=v=>v.replace(/\s+/g,'').toLowerCase();
+ const roles=['TRF','TDS','EP',...(m.lists.some(d=>d.document==='Checklist')?['Checklist']:[])],normalize=v=>v.replace(/\s+/g,'').toLowerCase();
  const docs=roles.map(role=>m.lists.find(d=>d.document===role));
  const maps=docs.map(d=>{const entries=new Map();for(const item of d?.items||[]){const k=normalize(item),prior=entries.get(k);entries.set(k,{name:item,count:(prior?.count||0)+1})}return entries});
  const all=[...new Set(maps.flatMap(map=>[...map.keys()]))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));

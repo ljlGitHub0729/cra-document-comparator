@@ -9,6 +9,18 @@ from verdict_parser import W
 
 
 class ReviewTests(unittest.TestCase):
+    def test_ep_vertical_metadata_and_model_list(self):
+        def p(t):return f'<w:p><w:r><w:t>{t}</w:t></w:r></w:p>'
+        rows=[['Project no.:','Holder of Certificate:'],['TEST123','Example Holder'],['Product: Coffee Machine'],['Model(s): A, B, C'],['Standards: PPP 17027:2026']]
+        xml='<w:tbl>'+''.join('<w:tr>'+''.join('<w:tc>'+p(c)+'</w:tc>' for c in row)+'</w:tr>' for row in rows)+'</w:tbl>'
+        with tempfile.TemporaryDirectory() as directory:
+            path=Path(directory)/'ep.docx'
+            with zipfile.ZipFile(path,'w') as archive:archive.writestr('word/document.xml',f'<w:document xmlns:w="{W[1:-1]}"><w:body>{xml}</w:body></w:document>')
+            doc=load_document(path,'ep.docx','EP')
+        self.assertEqual(doc['facts']['project_no']['text'],'TEST123')
+        self.assertEqual(doc['facts']['client']['text'],'Example Holder')
+        self.assertEqual(doc['facts']['model']['text'],'A, B, C')
+        self.assertEqual(doc['facts']['standard']['text'],'PPP 17027:2026')
     def test_module_column_only_with_context(self):
         cells=lambda labels:[{'text':v} for v in labels]
         header=model_header([cells(['No.','Module','Communication module','MCU/SOC','Firmware','PCB'])])

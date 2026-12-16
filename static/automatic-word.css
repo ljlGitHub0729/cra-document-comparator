@@ -1,0 +1,8 @@
+#generateTool h3{margin:28px 0 16px;color:#005a9c;border-bottom:1px solid #dbe5ee;padding-bottom:12px}
+.generation-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.generation-options>label{display:flex;flex-direction:column;gap:12px;padding:20px;background:#f3f7fb;border:1px solid #dbe5ee;border-radius:8px;font-weight:600}
+.generation-options select{width:100%;min-height:44px;background:white;color:#203c50;padding:8px;border:1px solid #adc4d5;border-radius:4px}
+.generation-options small{font-weight:400;line-height:1.7;color:#546b80}
+#generatePreview:empty{display:none}#generatePreview{padding:20px;background:#f3f7fb;max-height:360px;overflow:auto;border-radius:6px}
+#generateTool #generateEditorHelp{color:#546b80;font-size:14px}#generateTool #generateDownload{display:inline-block}#generateTool #generateDownload[hidden]{display:none}
+@media(max-width:760px){.generation-options{grid-template-columns:1fr}}

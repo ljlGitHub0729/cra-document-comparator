@@ -1,0 +1,19 @@
+/* ToolBox sidebar workspace */
+:root{--sidebar-width:240px;--navy:#102d4f;--blue:#1672ed;--line:#e1e9f3}
+body{background:#f4f7fb;line-height:1.5}
+.tool-sidebar{position:fixed;inset:0 auto 0 0;width:var(--sidebar-width);background:linear-gradient(165deg,#0b1e35,#112f53);color:#eaf2ff;display:flex;flex-direction:column;padding:26px 18px;z-index:20;overflow-y:auto}
+.sidebar-heading{font-size:21px;font-weight:750;padding:0 12px 27px;color:white;letter-spacing:1px}
+.tool-sidebar .workspace-nav{display:flex;flex-direction:column;gap:9px;margin:0;border:0}
+.tool-sidebar .tool-tab{width:100%;text-align:left;padding:14px 13px;border:1px solid transparent;border-radius:10px;background:transparent;color:#c8d8eb;font-size:15px;line-height:1.5;transition:background .15s}
+.tool-sidebar .tool-tab:hover{background:#ffffff0d;color:#fff}
+.tool-sidebar .tool-tab.active{background:#ffffff19;color:#fff;border-color:#ffffff08;box-shadow:inset 3px 0 #4bc6ff}
+.tool-sidebar .tool-tab small{font-size:11px;margin-top:5px;opacity:.7;white-space:normal}
+.sidebar-bottom{margin-top:auto;padding:30px 13px 0;color:#9fb5d0;font-size:12px}
+.brandbar{margin-left:var(--sidebar-width);padding:22px 30px;border:0;background:transparent;min-height:96px}
+.brandname{font-size:28px;color:#0c2847}
+main{margin:0 0 0 var(--sidebar-width);max-width:none;padding:0 30px 30px;min-width:0}
+.panel{border-radius:16px;border:1px solid var(--line);box-shadow:0 8px 28px #173a5c05;padding:24px;min-width:0}
+.panel h2{color:#102d4f}.dropzone{border-radius:10px;background:#f7f9fd}.primary,.ghost{border-radius:7px}.summary-card{border-radius:12px}.tabs .tab.active{border-radius:8px 8px 0 0}.evidence{border-radius:6px}footer{margin-left:var(--sidebar-width)}
+@media(max-width:1150px){:root{--sidebar-width:210px}.brandbar{padding:20px}main{padding:0 20px 24px}.review-layout{grid-template-columns:150px minmax(0,1fr)}#findingDetail{grid-column:1/-1}.upload-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.tool-sidebar{position:static;width:auto;padding:16px;overflow:visible}.sidebar-heading{font-size:16px;padding:0 4px 12px}.tool-sidebar .workspace-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.tool-sidebar .tool-tab{padding:10px;font-size:13px}.tool-sidebar .tool-tab small{display:none}.sidebar-bottom{display:none}.brandbar{margin-left:0;padding:16px;gap:12px!important}.brandname{font-size:24px}main{margin:0;padding:0 12px 20px}.panel{padding:16px;border-radius:12px}.review-layout,.upload-grid{grid-template-columns:1fr}footer{margin:0}#systemStatus{gap:12px!important}}
+.tool-sidebar .workspace-nav{background:transparent;box-shadow:none;padding:0;border-radius:0}

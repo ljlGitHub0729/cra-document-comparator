@@ -29,7 +29,7 @@
   Object.keys(labels).forEach(k => form.elements[k].addEventListener('input', invalidate));
   $('replaceConfirm').addEventListener('change', () => $('replaceGenerate').disabled = !$('replaceConfirm').checked);
   async function request(action) {
-    if (!files.length || files.length > 3) throw new Error('请选择 1–3 份 DOCX 模板');
+    if (!files.length) throw new Error('请至少选择一份 DOCX 模板');
     if (files.some(f => !f.name.toLowerCase().endsWith('.docx'))) throw new Error('仅支持 DOCX 文件');
     if (files.reduce((n, f) => n + f.size, 0) > 119 * 1024 * 1024) throw new Error('上传文件总大小不能超过 119 MB');
     const body = new FormData(); files.forEach(f => body.append('documents', f));

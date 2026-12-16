@@ -6,7 +6,7 @@ from xml.etree import ElementTree as ET
 W = '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
 ID = r'[A-Z]{2,5}-\d+-(?:RQ|RC)-\d+'
 ID_START = re.compile(r'^\[?(' + ID + r')\]?(?=\s|$)', re.I)
-NAMES = {'vulnerability': 'CRA 漏洞处理', 'risk': 'CRA 风险分析'}
+NAMES = {'red': 'RED 网络安全', 'vulnerability': 'CRA 漏洞处理', 'risk': 'CRA 风险分析'}
 SOURCE_NAMES = {'table': 'Verdict Table / Result', 'header': '正文条款右上角', 'observation': 'Assessment observation / Verdict is'}
 
 

@@ -23,12 +23,12 @@ def key(s):
 
 
 ALIASES = {
-    'project_no': ('项目号', ['Report No.', 'Order No/Item No.', 'Project number']),
-    'client': ('客户', ['Client', 'Applier (full name & add.)/ Customer No.']),
+    'project_no': ('项目号', ['Report No.', 'Order No/Item No.', 'Project number', 'Project no.']),
+    'client': ('客户 / 持证人', ['Client', 'Holder of Certificate', 'Applier (full name & add.)/ Customer No.']),
     'manufacturer': ('制造商', ['Manufacturer', 'Manufacturer (full name & add.)/ Customer No.']),
     'product': ('产品名称', ['Type of test object', 'ToE', 'Product', 'Name of product in PS-AUF ( E. & G.)']),
-    'model': ('型号范围 / 代表型号', ['Model and/ or type reference', 'Model No.', 'Type of product']),
-    'standard': ('标准及版本', ['Standard', 'Proper standards/ Correct parameters of the product']),
+    'model': ('型号范围 / 代表型号', ['Model and/ or type reference', 'Model No.', 'Model(s)', 'Type of product']),
+    'standard': ('标准及版本', ['Standard', 'Standards', 'Proper standards/ Correct parameters of the product']),
     'firmware': ('固件版本', ['Device firmware version', 'Firmware Version']),
     'pcb': ('PCB 版本', ['PCB', 'Hardware PCB Version']),
     'soc': ('SoC / MCU', ['SoC/MCU']),
@@ -226,7 +226,15 @@ def load_document(path, name, role):
         # Recognize equivalent short field labels; keep their original locations.
         for rows in doc['tables']:
             if model_header(rows):continue
-            for row in rows:
+            for row_index,row in enumerate(rows):
+                # EP places two labels above their values, not to their left.
+                kinds=[match_field(c['text']) for c in row]
+                if len(kinds)==2 and set(kinds)=={'project_no','client'}:
+                    if row_index+1<len(rows):
+                        values=rows[row_index+1]
+                        if len(values)==2 and [c['colspan'] for c in row]==[c['colspan'] for c in values] and not any(c['continuation'] for c in values):
+                            for field,cell in zip(kinds,values):add_fact(doc,field,cell)
+                    continue
                 for ci,cell in enumerate(row):
                     field=match_field(cell['text'].lstrip('-• '))
                     if field and ci+1<len(row):add_fact(doc,field,row[ci+1])
@@ -283,15 +291,20 @@ def add_fact(doc,field,entry):
         doc['facts'][field]={'text':text,'location':entry['location']}
 
 
+def model_items(text):
+    # An explanatory Remark is not a comma-separated list of additional models.
+    text=re.split(r'\(?\s*(?:Remark|Note)\s*[:：]',text,maxsplit=1,flags=re.I)[0]
+    return [tidy(x) for x in re.split(r'[,，;；\n]',text) if tidy(x)]
+
 def model_names(text):
-    return {tidy(x) for x in re.split(r'[,，;；\n]',text) if tidy(x)}
+    return set(model_items(text))
 
 
 def compare_model_lists(docs):
     lists=[]
     for doc in docs:
         fact=doc['facts'].get('model',{})
-        items=[tidy(x) for x in re.split(r'[,，;；\n]',fact.get('text','')) if tidy(x)]
+        items=model_items(fact.get('text',''))
         # Preserve punctuation within model names; ignore only case and spacing.
         normalized=lambda v: re.sub(r'\s+','',v).casefold()
         counts=Counter(normalized(x) for x in items)
@@ -339,7 +352,7 @@ def review_documents(files,result,options=None):
     options=options or {}
     if not isinstance(options,dict):raise ValueError('审核设置必须为对象')
     baseline=validate_baseline(options.get('baseline'),result['reportType'])
-    docs=[load_document(p,n,['TRF','TDS','Checklist'][i]) for i,(p,n) in enumerate(files)]
+    docs=[load_document(p,n,['TRF','TDS','EP','Checklist'][i]) for i,(p,n) in enumerate(files)]
     findings=[]
     def issue(rule,category,title,detail,refs=(),clause='',severity='medium',identity='',suggestion='核对原始记录并确认是否需要修改。',certainty='review'):
         identity=identity or clause or title
@@ -408,6 +421,9 @@ def review_documents(files,result,options=None):
                   [evidence(docs[k],docs[k]['facts']['model']) for k in (i,j) if 'model' in docs[k]['facts']],identity=f'{i}:{j}',severity='low' if pair['representativeIncluded'] else 'medium')
     # Verdict findings are separate from absence of whole-template header cells.
     tds=docs[1]
+    if result['reportType']=='red':
+        for row in result['clauses']:
+            if row['right']:tds['observations'][row['id']]=row['right'].get('observations',[])
     absent_headers=[r['id'] for r in result['clauses'] if r['right'] and not r['right']['sources']['header']['present']]
     if absent_headers:
         issue('verdict.header-template','verdict','TDS 部分条款无右上角判定位置',f'{len(absent_headers)} 个条款未找到该位置；可能是模板结构差异，不能判为三处完整一致。',
@@ -422,10 +438,16 @@ def review_documents(files,result,options=None):
         if row['status'] in {'internal_conflict','verdict_diff','missing_left','missing_right'}:
             issue('verdict.'+row['status'],'verdict',cid+' 判定冲突或条款缺失','请核对 TRF 与 TDS 三处实际判定。',refs,cid,'high',certainty='fact')
         if b:
+            for assessment in b.get('assessments',[]):
+                for source,s in assessment['sources'].items():
+                    if s.get('labelAlias'):
+                        issue('red.label-alias.'+assessment['id'],'verdict',cid+' 右上角标签需核对','原文 CC 已按 CCK-2 模板中的 FC 位置提取并比对；建议核对并统一标签为 FC。',refs,cid,severity='low')
+                    if len(s['values'])!=1 or len(s['evidence'])!=1:
+                        issue('red.incomplete.'+assessment['id']+'.'+assessment['dimension']+'.'+source,'verdict',cid+' 评估项未完整核对',assessment['id']+' / '+assessment['dimension']+' / '+source+' 判定缺失、重复或无法唯一识别。',refs,cid)
             for source,s in b['sources'].items():
                 if s['present'] and not s['values']:
                     issue('verdict.empty.'+source,'verdict',cid+' 判定未填写或未识别',source+' 位置存在但无有效判定。',refs,cid)
-                if source=='table' and len(s['evidence'])>1:
+                if source=='table' and len(s['evidence'])>1 and result['reportType']!='red':
                     issue('coverage.duplicate-table','coverage',cid+' 汇总表重复','同一条款在 TDS 汇总表出现多次。',refs,cid,certainty='fact')
             obs=tds['observations'].get(cid,[])
             body='\n'.join(x['text'] for x in obs)

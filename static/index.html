@@ -3,26 +3,47 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>CRA 审核工作台 · TÜV SÜD</title>
-  <link rel="stylesheet" href="workbench.css?v=7">
+  <title>ToolBox</title>
+  <link rel="stylesheet" href="workbench.css?v=8">
+  <link rel="stylesheet" href="automatic-word.css?v=9.5">
+<script src="auth-session.js?v=1" defer></script>
+<link rel="stylesheet" href="sidebar.css?v=1">
+<link rel="stylesheet" href="applicability.css?v=1">
 </head>
 <body>
-  <div class="brandbar"><div class="brandname">TÜV SÜD <span>CRA QUALITY REVIEW</span></div><span class="workspace-label">报告质量审核工作台 · v8</span></div>
-  <header class="hero">
-    <div class="eyebrow">CYBER RESILIENCE / REPORT ASSURANCE</div>
-    <p>从参数核对到证据复核，集中处理报告中的差异、缺项与待确认问题。</p>
-  </header>
-  <main>
-    <nav class="workspace-nav" aria-label="工具选择">
-      <button type="button" class="tool-tab active" data-tool="compare" aria-pressed="true">报告质量审核 <small>TRF · TDS · Checklist</small></button>
+  <aside class="tool-sidebar"><div class="sidebar-heading">工具导航</div>    <nav class="workspace-nav" aria-label="工具选择"><button type="button" class="tool-tab" data-tool="applicability" aria-pressed="false">标准适用性 <small>Annex U · EN 50742:2026</small></button>
+      <button type="button" class="tool-tab" data-tool="firmware" aria-pressed="false">固件升级包分析 <small>BIN · 熵值 · 签名线索</small></button>
+      <button type="button" class="tool-tab" data-tool="packet" aria-pressed="false">抓包分析 <small>PCAP · 会话 · 分析报告</small></button>
+      <button type="button" class="tool-tab" data-tool="generate" aria-pressed="false">YAML 资料生成 <small>完整资料 · 图片 · 签名</small></button>
+      <button type="button" class="tool-tab active" data-tool="compare" aria-pressed="true">报告质量审核 <small>TRF · TDS · EP · Checklist</small></button>
       <button type="button" class="tool-tab" data-tool="cyclonedx" aria-pressed="false">CycloneDX 校验 <small>SBOM · JSON · XML</small></button>
       <button type="button" class="tool-tab" data-tool="replace" aria-pressed="false">报告信息替换 <small>项目号 · 持证人 · Word 下载</small></button>
-    </nav>
+    </nav><div class="sidebar-bottom">admin · 管理员</div></aside>
+  <div class="brandbar" style="justify-content:flex-start;gap:28px;flex-wrap:wrap"><div class="brandname">ToolBox</div><div id="systemStatus" style="display:flex;flex-wrap:wrap;gap:22px;font-size:12px;color:#617487" aria-live="polite">读取服务器状态…</div><button id="logout" class="ghost" style="margin-left:auto;font-size:13px">退出登录</button></div>
+  <main>
+
+    <section id="applicabilityTool" class="panel" hidden>
+<h2>产品标准适用性判定</h2><p id="scopeVersion"></p>
+<div class="scope-settings"><label>选择标准<select id="scopeStandard"><option value="annex">IEC 60335-1 · Annex U</option><option value="mr">MR / EN 50742:2026</option></select></label><label>产品 / 型号<input id="scopeProduct" placeholder="输入产品名称或型号"></label><label>软件 / 硬件版本<input id="scopeVersionInput" placeholder="选填"></label></div>
+<label for="scopeBoundary">评价边界</label><textarea id="scopeBoundary" placeholder="说明产品配置、预期用途、所属机械、接口及更新方式"></textarea>
+<div class="scope-layout"><div id="scopeQuestions">正在加载判定规则…</div><div id="scopeResult" aria-live="polite"></div></div>
+<div class="toolbar" style="margin:20px 0"><button id="scopeReset" class="ghost">重置当前标准回答</button></div>
+<p class="privacy">依据所提供范围表进行判断；适用性结论与合规评价分开。输入只保留在当前页面，刷新后清空。</p>
+<details><summary>查看来源、条款说明与填写示例</summary><div id="scopeReferences"></div></details></section>
+<section id="packetTool" hidden></section>
+    <section id="firmwareTool" class="panel" hidden>
+      <h2>固件升级包分析</h2><p>仅选择一个 BIN 文件，分析在浏览器内完成，不上传服务器、不执行固件。当前支持通用特征分析与 uImage CRC32 验证；签名候选不等于签名有效。</p>
+      <label>升级包（最大 128 MB） <input id="fwFile" type="file" accept=".bin"></label>
+      <div class="toolbar" style="margin:18px 0"><button id="fwRun" class="primary">开始分析</button><button id="fwCancel" class="ghost" disabled>取消分析</button><button id="fwRemove" class="ghost">移除文件</button><button id="fwJson" class="ghost" disabled>下载 JSON / 日志</button><button id="fwHtml" class="ghost" disabled>下载图文报告</button></div>
+      <p id="fwStatus" role="status"></p>
+      <div id="fwOutput" hidden><h3>分析概览</h3><div id="fwOverview" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px"></div><h3>熵值曲线</h3><p>横轴为文件偏移，纵轴为 0–8 bits/byte。悬停查看区段数值；高熵不等于已确认加密。</p><div id="fwGraph"></div><h3>区段图与定位</h3><div id="fwMap"></div><div id="fwRegions" class="table-wrap"></div><h3>数字签名、证书与公钥</h3><p>分别展示签名、证书与公钥的识别结果。</p><div id="fwSignatures"></div><h3>字段、算法与校验证据</h3><pre id="fwFields" style="white-space:pre-wrap"></pre><h3>验证过程</h3><pre id="fwSteps" style="white-space:pre-wrap"></pre><h3>分析限制</h3><pre id="fwLimits" style="white-space:pre-wrap"></pre></div>
+    </section>
     <div id="compareTool">
     <section class="panel upload-panel">
       <div class="section-heading"><div><span class="step">01</span><h2>准备审核资料</h2></div><span class="privacy">当前部署服务器处理 · 不长期保存上传文件</span></div>
       <form id="uploadForm">
         <fieldset class="report-types"><legend>报告类型</legend>
+          <label><input type="radio" name="report_type" value="red"> RED 网络安全 <small>EN 18031-1 / -2 / -3</small></label>
           <label><input type="radio" name="report_type" value="auto" checked> 自动识别</label>
           <label><input type="radio" name="report_type" value="vulnerability"> CRA 漏洞处理 <small>PRE / RCP / VRF 等</small></label>
           <label><input type="radio" name="report_type" value="risk"> CRA 风险分析 <small>RMA / CLA</small></label>
@@ -31,7 +52,8 @@
         <div class="upload-grid">
           <label class="dropzone"><input type="file" name="document_a" accept=".docx" required><span class="slot">A</span><strong>测试报告 TRF</strong><small>用于条款比对</small><em>选择 .docx 文件</em></label>
           <label class="dropzone"><input type="file" name="document_b" accept=".docx" required><span class="slot">B</span><strong>测试数据 TDS</strong><small>用于三处判定核对</small><em>选择 .docx 文件</em></label>
-          <label class="dropzone"><input type="file" name="document_c" accept=".doc,.docx"><span class="slot">C</span><strong>项目 Checklist（选填）</strong><small>可不上传；上传后加入参数核对</small><em>选择 .doc / .docx 文件</em></label>
+          <label class="dropzone"><input type="file" name="document_c" accept=".docx" required><span class="slot">C</span><strong>评价计划 EP（必填）</strong><small>核对项目、持证人、产品及系列型号</small><em>选择 .docx 文件</em></label>
+          <label class="dropzone"><input type="file" name="document_d" accept=".doc,.docx"><span class="slot">D</span><strong>项目 Checklist（选填）</strong><small>可不上传；上传后加入参数核对</small><em>选择 .doc / .docx 文件</em></label>
         </div>
         <div class="submit-row"><p>支持 PASS / FAIL / N/A / PC / Pending；检查结果需由审核人确认。</p><button class="primary" type="submit"><span>开始质量审核</span><b>→</b></button></div>
       </form>
@@ -60,6 +82,8 @@
         <div class="section-heading"><div><span class="step">01</span><h2>上传 CycloneDX 文件</h2></div><span class="privacy">当前部署服务器校验 · 不保存上传文件</span></div>
         <p class="bom-description">选择任意项目的 CycloneDX BOM，自动识别规范版本，检查文件是否符合官方 JSON Schema / XML Schema。支持 JSON 1.2–1.7、XML 1.0–1.7。</p>
         <form id="bomForm">
+          <label>校验类型 <select id="bomKind"><option value="cyclonedx">CycloneDX BOM</option><option value="csaf">CSAF 2.0 安全公告（JSON）</option></select></label>
+          <p>CSAF 模式检查 JSON 格式规则并提供修改建议；不代表通过全部语义及 Profile 测试。</p>
           <label class="dropzone bom-drop"><input type="file" id="bomFile" accept=".json,.xml,.cdx,.bom,application/json,application/xml,text/xml" required><span class="slot">BOM</span><strong>选择 CycloneDX JSON 或 XML 文件</strong><small>不限项目或文件名 · 最大 120 MB</small><em>点击选择文件</em></label>
           <button type="submit" class="primary" id="bomSubmit"><span>开始校验</span><b>→</b></button>
         </form>
@@ -75,7 +99,7 @@
       <form id="replaceForm">
         <fieldset id="replaceControls">
           <legend>上传模板并填写新信息</legend>
-          <label>选择 1–3 份 Word 模板 <input id="replaceFiles" type="file" accept=".docx" multiple></label>
+          <label>选择 Word 模板（支持多选，总大小不超过 119 MB） <input id="replaceFiles" type="file" accept=".docx" multiple></label>
           <ul id="replaceFileList"></ul>
           <div class="upload-grid">
             <label>新项目号<input name="project" required maxlength="80" placeholder="例如 874902599999"></label>
@@ -83,7 +107,7 @@
             <label>Client No.<input name="client_no" required maxlength="1000" placeholder="客户编号"></label>
           </div>
           <p><label>持证人地址<input name="address" required maxlength="1000" style="width:100%" placeholder="完整地址（不插入换行）"></label></p>
-          <p class="notice">保留原有字体、字号、段落、表格和其他内容；不同长度的文字可能导致 Word 自动换行或分页。不能明确定位的字段不会猜测替换。TDS 缺少地址或 Client No. 时保持原样。</p>
+          <p class="notice">支持 RED TRF、TDS 和 EP 评价计划样例。保留原有字体、字号、段落、表格和其他内容；不同长度的文字可能导致 Word 自动换行或分页。不能明确定位的字段不会猜测替换。文件缺少地址或 Client No. 时保持原样。</p>
           <button class="primary" type="submit">识别字段并预览</button>
           <div id="replacePreview" hidden></div>
           <p id="replaceConfirmRow" hidden><label><input type="checkbox" id="replaceConfirm"> 我已核对以下原值、新值及范围。同意替换正文、页眉页脚中相同完整项目号（包括附件文件名引用，但不修改实际附件文件），仅修改 Client 信息。</label></p>
@@ -94,12 +118,52 @@
       <div id="replaceError" class="error" role="alert" hidden></div>
       <p><a id="replaceDownload" class="ghost" hidden>下载修改后的 Word 报告（ZIP）</a></p>
     </section>
+    <section id="generateTool" class="panel upload-panel" hidden>
+      <h2>YAML 项目资料生成</h2>
+      <p>沿用 automatic_word 的模板、图片、签名和判定来源。支持 PSTI、AUS_PSTI、EN303645、RED。按所选目录方式输出项目资料 ZIP，临时文件在生成完成或失败后清理。</p>
+      <p class="notice">固定图片与判定来源不会随 YAML 自动更换。请确认它们适用于本次项目，且你已获得签名使用授权；生成不代表签署人已完成本次审核。</p>
+      <h3>1. 选择生成方式</h3>
+      <div class="generation-options">
+        <label>报告模式<select id="generateReportMode">
+          <option value="standard">标准模式（RED / PSTI / AUS_PSTI / EN303645）</option>
+          <option value="tuya">Tuya 授权（RED）</option>
+        </select><small>标准模式按 YAML 标准生成；Tuya 使用授权版 TDS，需 d 为 In scope、e 为 Out of scope。</small></label>
+        <label>文件夹范围<select id="generateFolderMode">
+          <option value="full">全套文件夹＋生成资料</option>
+          <option value="minimal">部分文件夹（仅本次生成资料）</option>
+        </select><small>全套保留 test_folder_template 的目录与资料；部分仅在项目号文件夹中放置生成文件。</small></label>
+      </div>
+      <h3>2. 导入并填写项目资料</h3>
+      <input id="generateYaml" type="file" accept=".yaml,.yml">
+      <button id="generateRemove" class="ghost">移除文件</button>
+      <button id="generateFormSync" class="ghost">从 YAML 更新表单</button>
+      <p id="generateFormStatus" role="status"></p>
+      <details class="generation-form-collapse">
+        <summary>可视化填写（点击展开，输入后同步到下方 YAML）</summary>
+        <fieldset id="generateFields"><legend>项目资料</legend><div id="generateFieldGroups"></div></fieldset>
+      </details>
+      <p><label for="generateEditor">YAML 内容（可修改，也可直接粘贴）</label></p>
+      <textarea id="generateEditor" rows="20" spellcheck="false" aria-describedby="generateEditorHelp" style="display:block;width:100%;box-sizing:border-box;font-family:ui-monospace,monospace;line-height:1.6;tab-size:2;resize:vertical" placeholder="导入 YAML 后在这里编辑，或直接粘贴 YAML 内容"></textarea>
+      <p id="generateEditorHelp">提交以编辑区内容为准，不覆盖电脑上的原文件。请保留 YAML 缩进，修改后需重新检查并确认资源。刷新页面会丢失未提交的修改。</p>
+      <h3>3. 检查配置并下载</h3>
+      <button id="generateInspect" class="primary">提交修改并检查配置</button>
+      <pre id="generatePreview" style="white-space:pre-wrap"></pre>
+      <label><input id="generateConfirm" type="checkbox" disabled> 已确认资源适用及签名授权，使用原工程判定来源生成</label>
+      <button id="generateRun" class="primary" disabled>生成并准备下载</button>
+      <p id="generateStatus" role="status"></p>
+      <a id="generateDownload" class="ghost" hidden>下载项目资料 ZIP</a>
+    </section>
   </main>
-  <footer>CRA 审核工作台 · 内部辅助审核 · 最终技术判定由审核人确认</footer>
+  <footer></footer>
   <div id="loading" class="loading" hidden><div class="spinner"></div><strong>正在解析和比对文档</strong><span>大文件可能需要一点时间</span></div>
-  <script src="app.js?v=7"></script>
-  <script src="review.js?v=7.5"></script>
-  <script src="cyclonedx.js?v=8"></script>
-  <script src="report-replace.js?v=8"></script>
+  <script src="app.js?v=9.6.2"></script>
+  <script src="review.js?v=9.3"></script>
+  <script src="cyclonedx.js?v=11"></script>
+  <script src="automatic-word.js?v=9.5"></script>
+  <script src="yaml-form.js?v=9.2"></script>
+  <script src="report-replace.js?v=9.4"></script>
+  <script src="system-status.js?v=3"></script>
+  <script src="firmware.js?v=6"></script>
+<script src="applicability-engine.js?v=2"></script><script src="applicability.js?v=2"></script>
 </body>
 </html>

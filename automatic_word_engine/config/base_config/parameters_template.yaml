@@ -1,0 +1,95 @@
+# 单独配置需要写入的参数，和config.yaml分开配置
+# 请将此文件复制一份，不要动他！！！！
+WriteParameters:
+  # 生成tds trf所需要的资料
+
+  Client: # 客户信息
+    # 客户名称
+    Client: ''
+    # 客户代码
+    Client_No: ''
+    # Client Address
+    Client_Address: ''
+    # 商标名
+    Trade_Mark: ''
+    # AF联系人
+    Contact_Person: ''
+    # AF联系方式
+    Contact_Method: ''
+    # 漏洞披露网站
+    Vulnerabilities_URL: ''
+    # 支持周期网站
+    Support_Period_URL: ''
+
+  Date: # 时间信息
+    # 订单日期
+    Order_Start: ''
+    # 到样时间
+    Receipt_Date: ''
+    # MEQ文件时间 大于订单小于测试开始
+    MEQ_Date: ''
+    # 测试开始时间
+    Test_Start: ''
+    # 测试结束时间
+    Test_Finish: ''
+    # 今日时间（用于汇报）
+    Now_Date: ''
+
+  ProjectBase: #  项目基础信息
+    # 项目号
+    Project_No: ''
+    # 测试标准
+    Test_Standard: 'PSTI'
+    # 内部标准号
+    Inner_Standard: 'PPP 17013A:2023'
+    # 测试实验室
+    Test_Lab: 'TÜV SÜD Certification and Testing (China) Co., Ltd. Ningbo Branch'
+    # 测试实验室地址
+    Test_Lab_Address: 'Building 2, No. 350, Jinghua Road, Essence Adream of Space II, National Hi-Tech Industrial Development Zone, Ningbo, Zhejiang, 315040 P.R. China.'
+    # 测试人员
+    Tested_By: 'Tianxue He'
+    # 审核人员 project handler
+    Checked_By: 'Ke Jin'
+    # 报告审批人 TRF Approved_By
+    Approved_By: 'Jiacheng Zhang'
+    # TC 签证官
+    TC_By: 'Johson (Xiaoxiao) Li'
+
+  Product: # 产品基础信息
+    # 产品名
+    Product_Name: ''
+    # CBW 产品品类
+    Product_Type_CBW: ''
+    # 主测型号
+    Model_No: ''
+    # 所有型号
+    All_Model_No: ''
+    # 样品号
+    Samples: [ '' ]
+
+  ProductDetail: # 产品参数
+    # 固件版本
+    Firmware_Version: ''
+    # WiFi 模组型号
+    WiFi_Module: ''
+    # 主控（MCU/SOC）PCB版本
+    Main_PCB: ''
+    # 主控芯片型号
+    Main_Module: ''
+    # 操作系统
+    OS: ''
+    # 传感器
+    Sensor: ''
+    # 执行器
+    Actuator: ''
+    # APP版本
+    APP_IOS: ''
+    APP_Android: ''
+    # 人机交互
+    Human_User_Interface: ''
+    # 本地其余接口
+    Local_Interface: ''
+    # 通信接口
+    Communication_Interface: 'Wi-Fi (802.11 B/G/N), Bluetooth 5.2 (Low Energy)'
+    # 通信协议
+    Support_Protocol: ''
