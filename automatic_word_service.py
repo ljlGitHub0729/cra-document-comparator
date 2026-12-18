@@ -72,14 +72,41 @@ def inspect_yaml(raw, report_mode="standard", folder_mode="full"):
         if not any(Path(p).stem==stem for p in photos if p.startswith('TDS_TRF/')):raise ValueError('缺少固定图片：'+stem)
     return {'report_mode':report_mode,'folder_mode':folder_mode,'project':project,'standard':standard,'signatures':signatures,'photos':photos,'source': 'RED: 固定 E_Info_V15_42.xlsx；EN303645: 固定 ICS2.docx；PSTI: 原 config.yaml 预设判定；AUS_PSTI: 原模板。生成资料仍需人工审核。'}
 
-def generate(raw,confirmed=False,report_mode="standard",folder_mode="full"):
+def generate(raw,report_mode="standard",folder_mode="full"):
+    return generate_archive(raw,report_mode,folder_mode)[1]
+
+VIEWS = ("Front", "Back", "Left", "Right", "Top", "Bottom")
+
+
+def save_views(work, views):
+    from PIL import Image, ImageOps
+    target = work/'upload_views'
+    target.mkdir()
+    for side, data in views.items():
+        if side not in VIEWS or not 0 < len(data) <= 12 * 1024 * 1024:
+            raise ValueError("每个方向限一张不超过 12 MB 的图片")
+        try:
+            with Image.open(io.BytesIO(data), formats=['JPEG','PNG']) as image:
+                if image.width * image.height > 40000000:
+                    raise ValueError("图片超过 4000 万像素")
+                image.thumbnail((2300, 2300))
+                photo = ImageOps.exif_transpose(image).convert('RGBA')
+                background = Image.new('RGB', photo.size, 'white')
+                background.paste(photo, mask=photo.getchannel('A'))
+                background.save(target/(side+'.jpg'), quality=94)
+        except (OSError, Image.DecompressionBombError) as exc:
+            raise ValueError(f"{side} 图片损坏或格式不支持，请使用 JPG 或 PNG") from exc
+
+
+def generate_archive(raw,report_mode="standard",folder_mode="full",views=None):
     meta=inspect_yaml(raw,report_mode,folder_mode)
-    if not confirmed:raise ValueError('请确认使用现有照片、签名和判定来源')
     if not LOCK.acquire(blocking=False):raise ValueError('已有生成任务，请稍后重试')
     try:
         with tempfile.TemporaryDirectory(prefix='cra-generate-') as folder:
             work=Path(folder)/'engine'
             shutil.copytree(ENGINE,work,ignore=shutil.ignore_patterns('__pycache__','.DS_Store','*.pyc','generation'))
+            if views:
+                save_views(work, views)
             yaml_path=Path(folder)/'input.yaml';yaml_path.write_bytes(raw)
             env=os.environ.copy()
             for key in list(env):
@@ -88,7 +115,7 @@ def generate(raw,confirmed=False,report_mode="standard",folder_mode="full"):
             result=subprocess.run([sys.executable,str(ROOT/'automatic_word_worker.py'),str(work),str(yaml_path),report_mode],cwd=work,env=env,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=180)
             if result.returncode:raise ValueError('生成失败：'+result.stderr.decode('utf-8',errors='replace')[-1800:].replace(folder,'[临时目录]'))
             files=list((work/'files/generation').glob('*'))
-            expected=15 if meta['standard']=='RED' else 8
+            expected={'RED': 15, 'EN303645': 9}.get(meta['standard'], 8)
             if len(files)!=expected:raise ValueError(f'生成文件不完整：预期 {expected} 份，实际 {len(files)} 份')
             from lxml import etree
             for p in files:
@@ -96,6 +123,7 @@ def generate(raw,confirmed=False,report_mode="standard",folder_mode="full"):
                     if package.testzip():raise ValueError('生成文件损坏：'+p.name)
                     for name in package.namelist():
                         if name.endswith('.xml'):etree.fromstring(package.read(name),etree.XMLParser(resolve_entities=False,no_network=True))
+            prefix=meta['project']+'/'
             output=io.BytesIO()
             with zipfile.ZipFile(output,'w',zipfile.ZIP_DEFLATED) as z:
                 if folder_mode=='full':
@@ -104,8 +132,8 @@ def generate(raw,confirmed=False,report_mode="standard",folder_mode="full"):
                     for p in template.rglob('*'):
                         relative=p.relative_to(template)
                         if any(part.startswith('.') for part in relative.parts):continue
-                        if p.is_dir():z.writestr(relative.as_posix()+'/',b'')
-                        elif p.is_file():z.write(p,relative.as_posix())
+                        if p.is_dir():z.writestr(prefix+relative.as_posix()+'/',b'')
+                        elif p.is_file():z.write(p,prefix+relative.as_posix())
                 for p in files:
                     name=p.name
                     dest='04 Test Protocol/02 TRF'
@@ -113,6 +141,6 @@ def generate(raw,confirmed=False,report_mode="standard",folder_mode="full"):
                     elif 'Check list' in name or 'E.Info' in name:dest='10 Sundry'
                     elif 'model difference' in name:dest='03 Correspondence'
                     elif 'MEQ' in name:dest='04 Test Protocol/04 Equipment'
-                    z.write(p,dest+'/'+name if folder_mode=='full' else meta['project']+'/'+name)
-            return output.getvalue()
+                    z.write(p,prefix+(dest+'/' if folder_mode=='full' else '')+name)
+            return meta['project']+'.zip',output.getvalue()
     finally:LOCK.release()

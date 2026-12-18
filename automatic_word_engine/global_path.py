@@ -84,10 +84,12 @@ aus_psti_declaration_file = os.path.join(generation_dir, project_no + ' Self-dec
 # en303645 模版文件 及 生成文件
 en303_dir = os.path.join(template_dir, 'EN303645')
 en303_tds_template = os.path.join(en303_dir, 'EN303645 TDS Template.docx')
-en303_trf_template = os.path.join(en303_dir, 'EN303645 TRF Template.docx')
+en303_trf_template = os.path.join(en303_dir, 'EN303645 TRF New Template.docx')
+en303_comment_template = os.path.join(en303_dir, 'EN303645 TRF 2025 Comment Template.docx')
 en303_ics_template = os.path.join(en303_dir, 'EN303645 ICS Template.docx')
 
-en303_trf_file = os.path.join(generation_dir, project_no + ' TRF 303645.docx')
+en303_trf_file = os.path.join(generation_dir, project_no + ' TRF New.docx')
+en303_comment_file = os.path.join(generation_dir, project_no + ' TRF.docx')
 en303_tds_file = os.path.join(generation_dir, project_no + ' TDS 303645.docx')
 en303_ics_file = os.path.join(generation_dir, project_no + ' ICS 303645.docx')
 

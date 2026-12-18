@@ -540,6 +540,8 @@ def create_red_risk_excel(template_file, new_file, text):
     sheet["C14"] = text['Checked_By']
 
     # 保存为新文件（自动创建独立副本）
+    from utils.report_marks import mark_excel
+    mark_excel(wb)
     wb.save(new_file)
     print(f"新文件已生成：{new_file}")
 
@@ -576,6 +578,8 @@ def create_red_scope_excel(template_file, new_file, text):
     no password in the software.""" % pn
     sheet3["D5"] = _txt
 
+    from utils.report_marks import mark_excel
+    mark_excel(wb)
     wb.save(new_file)
     print(f"新文件已生成：{new_file}")
 
@@ -594,6 +598,8 @@ def create_oj_excel(template_file, new_file, text):
 
     sheet["D3"] = _txt
 
+    from utils.report_marks import mark_excel
+    mark_excel(wb)
     wb.save(new_file)
     print(f"新文件已生成：{new_file}")
 

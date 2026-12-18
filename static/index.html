@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>ToolBox</title>
   <link rel="stylesheet" href="workbench.css?v=8">
-  <link rel="stylesheet" href="automatic-word.css?v=9.5">
+  <link rel="stylesheet" href="automatic-word.css?v=10.0">
 <script src="auth-session.js?v=1" defer></script>
 <link rel="stylesheet" href="sidebar.css?v=1">
 <link rel="stylesheet" href="applicability.css?v=1">
@@ -144,11 +144,14 @@
       </details>
       <p><label for="generateEditor">YAML 内容（可修改，也可直接粘贴）</label></p>
       <textarea id="generateEditor" rows="20" spellcheck="false" aria-describedby="generateEditorHelp" style="display:block;width:100%;box-sizing:border-box;font-family:ui-monospace,monospace;line-height:1.6;tab-size:2;resize:vertical" placeholder="导入 YAML 后在这里编辑，或直接粘贴 YAML 内容"></textarea>
-      <p id="generateEditorHelp">提交以编辑区内容为准，不覆盖电脑上的原文件。请保留 YAML 缩进，修改后需重新检查并确认资源。刷新页面会丢失未提交的修改。</p>
-      <h3>3. 检查配置并下载</h3>
+      <p id="generateEditorHelp">提交以编辑区内容为准，不覆盖电脑上的原文件。请保留 YAML 缩进，修改后需重新检查配置。刷新页面会丢失未提交的修改。</p>
+      <h3>3. PhotoDocument 六面图（可选）</h3>
+      <p>每个方向可单独上传一张 JPG 或 PNG，单张不超过 12 MB、4000 万像素。未上传或移除的方向使用项目默认图。</p>
+      <fieldset id="generateViews" aria-label="六面图"></fieldset>
+      <p id="generateViewStatus" role="status"></p>
+      <h3>4. 检查配置并下载</h3>
       <button id="generateInspect" class="primary">提交修改并检查配置</button>
       <pre id="generatePreview" style="white-space:pre-wrap"></pre>
-      <label><input id="generateConfirm" type="checkbox" disabled> 已确认资源适用及签名授权，使用原工程判定来源生成</label>
       <button id="generateRun" class="primary" disabled>生成并准备下载</button>
       <p id="generateStatus" role="status"></p>
       <a id="generateDownload" class="ghost" hidden>下载项目资料 ZIP</a>
@@ -159,7 +162,7 @@
   <script src="app.js?v=9.6.2"></script>
   <script src="review.js?v=9.3"></script>
   <script src="cyclonedx.js?v=11"></script>
-  <script src="automatic-word.js?v=9.5"></script>
+  <script src="automatic-word.js?v=10.0"></script>
   <script src="yaml-form.js?v=9.2"></script>
   <script src="report-replace.js?v=9.4"></script>
   <script src="system-status.js?v=3"></script>

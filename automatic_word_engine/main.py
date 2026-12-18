@@ -75,6 +75,7 @@ def create_docx(padding_d: dict, img: bool, report_mode="standard"):
         doc_render(en303_tds_template, en303_tds_file, escape_context, images=img)
         # 303645 TRF 文件生成
         doc_render(en303_trf_template, en303_trf_file, escape_context, images=img)
+        doc_render(en303_comment_template, en303_comment_file, escape_context, images=img)
         # 303645 ICS 文件生成
         doc_render(en303_ics_template, en303_ics_file, escape_context, images=img)
     if standard_name == 'RED':
@@ -144,6 +145,7 @@ def create_folder(full=False):
         copy_file(aus_psti_declaration_file, copy_declaration, _default_path)
     if standard_name == 'EN303645':
         copy_file(en303_trf_file, copy_trf, _default_path)
+        copy_file(en303_comment_file, copy_trf, _default_path)
         copy_file(en303_tds_file, copy_tds, _default_path)
         copy_file(en303_ics_file, copy_trf, _default_path)
     if standard_name == 'RED':

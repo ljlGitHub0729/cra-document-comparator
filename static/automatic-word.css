@@ -6,3 +6,16 @@
 #generatePreview:empty{display:none}#generatePreview{padding:20px;background:#f3f7fb;max-height:360px;overflow:auto;border-radius:6px}
 #generateTool #generateEditorHelp{color:#546b80;font-size:14px}#generateTool #generateDownload{display:inline-block}#generateTool #generateDownload[hidden]{display:none}
 @media(max-width:760px){.generation-options{grid-template-columns:1fr}}
+#generateViews{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;border:0;padding:0;margin:16px 0}
+#generateViews>div{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;padding:14px;background:#f8fafc;border:1px solid #d8e3ef;border-radius:10px;min-width:0}
+#generateViews :is(img,span,small,strong){grid-column:1/-1}
+#generateViews img,#generateViews span{width:100%;height:118px;object-fit:contain;background:white;border:1px dashed #bed0e2;border-radius:6px;box-sizing:border-box}
+#generateViews span{text-align:center;line-height:118px;color:#667e94}
+#generateViews small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#generateViews small:empty,#generateViews [hidden]{display:none}
+#generateViews label,#generateViews button{position:relative;cursor:pointer;color:#005da6;font-size:14px;background:white;padding:8px 12px;text-align:center;border:1px solid #bdd3e8;border-radius:6px;margin:0}
+#generateViews label:focus-within{outline:2px solid #005da6}
+#generateViews input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#generateViews button,#generateViewStatus{color:#af3529}
+@media(max-width:760px){#generateViews{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){#generateViews{grid-template-columns:1fr}}

@@ -36,18 +36,37 @@ class AppHandler(LoginMixin, SimpleHTTPRequestHandler):
         if self.path in {'/api/automatic-word/inspect','/api/automatic-word/generate','/api/automatic-word/form'}:
             try:
                 length=int(self.headers.get('Content-Length','0'))
-                if not 0<length<=1024*1024:raise ValueError('请选择不超过 1 MB 的 YAML')
-                raw=self.rfile.read(length)
-                from automatic_word_service import inspect_yaml, generate, form_yaml
+                views = {}
+                if self.path.endswith('/generate') and self.headers.get_content_type() == 'multipart/form-data':
+                    from automatic_word_service import VIEWS
+                    if not 0 < length <= 74*1024*1024:
+                        raise ValueError('上传内容超过大小限制')
+                    form = cgi.FieldStorage(fp=self.rfile, headers=self.headers,
+                        environ={'REQUEST_METHOD':'POST','CONTENT_TYPE':self.headers['Content-Type'],
+                                 'CONTENT_LENGTH':str(length)}, max_num_fields=7)
+                    if 'yaml' not in form or set(form.keys()) - {'yaml', *VIEWS}:
+                        raise ValueError('上传字段无效')
+                    for key in form.keys():
+                        item = form[key]
+                        if isinstance(item, list) or not item.filename:
+                            raise ValueError('请勿重复提交同一文件字段')
+                        if key == 'yaml':
+                            raw = item.file.read(1024*1024+1)
+                        else:
+                            views[key] = item.file.read(12*1024*1024+1)
+                else:
+                    if not 0<length<=1024*1024:raise ValueError('请选择不超过 1 MB 的 YAML')
+                    raw=self.rfile.read(length)
+                from automatic_word_service import inspect_yaml, generate_archive, form_yaml
                 if self.path.endswith('/form'):
                     self._json(200,form_yaml(raw));return
                 options={'report_mode':self.headers.get('X-Report-Mode','standard'),'folder_mode':self.headers.get('X-Folder-Mode','full')}
                 if self.path.endswith('/inspect'):
                     self._json(200,inspect_yaml(raw,**options));return
-                body=generate(raw,self.headers.get('X-Confirm-Resources')=='true',**options)
+                filename,body=generate_archive(raw,views=views,**options)
                 self.send_response(200)
                 self.send_header('Content-Type','application/zip')
-                self.send_header('Content-Disposition','attachment; filename="project-documents.zip"')
+                self.send_header('Content-Disposition',f'attachment; filename="{filename}"')
                 self.send_header('Cache-Control','no-store')
                 self.send_header('Content-Length',str(len(body)))
                 self.end_headers();self.wfile.write(body)
